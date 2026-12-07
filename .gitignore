@@ -2,3 +2,5 @@
 test.ipynb
 temp-plot.html
 .streamlit/secrets.toml
+__pycache__/
+*.py[cod]

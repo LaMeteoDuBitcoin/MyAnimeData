@@ -13,36 +13,32 @@ st.write(
 )
 
 intro, details = st.columns([1.5, 1], gap="large")
-with intro:
-    with st.container(border=True):
-        st.subheader("Commencez par votre profil")
-        st.write(
-            "Saisissez un nom d'utilisateur MAL dans **AniProfile** pour "
-            "consulter votre progression, puis explorez les notes, les genres "
-            "et l'activité de votre liste dans **AniViz**."
-        )
-        st.info("Votre profil MyAnimeList doit être public.")
+with intro, st.container(border=True):
+    st.subheader("Commencez par votre profil")
+    st.write(
+        "Saisissez un nom d'utilisateur MAL dans **AniProfile** pour "
+        "consulter votre progression, puis explorez les notes, les genres "
+        "et l'activité de votre liste dans **AniViz**."
+    )
+    st.info("Votre profil MyAnimeList doit être public.")
 
-with details:
-    with st.container(border=True):
-        st.subheader("Données, simplement")
-        st.write(
-            "Les données proviennent de l'API MyAnimeList. Les listes sont "
-            "mises en cache pendant une heure afin de limiter les requêtes."
-        )
-        st.caption(
-            "L'actualisation peut être déclenchée depuis la page du profil."
-        )
+with details, st.container(border=True):
+    st.subheader("Données, simplement")
+    st.write(
+        "Les données proviennent de l'API MyAnimeList. Les listes sont "
+        "mises en cache pendant une heure afin de limiter les requêtes."
+    )
+    st.caption("L'actualisation peut être déclenchée depuis la page du profil.")
 
 st.subheader("Dans votre carnet")
-feature_columns = st.columns(3, gap="medium")
+feature_columns = st.columns(4, gap="medium")
 features = (
     ("Progression", "Volume de la liste, épisodes vus et séries terminées."),
-    ("Notes & genres", "Répartition des notes et genres les plus présents."),
-    ("Activité", "Dernières mises à jour mensuelles de votre liste."),
+    ("Notes & genres", "Répartition des notes, genres et activité de la liste."),
+    ("Toi vs MAL", "Indice d'originalité, score hipster et studios fétiches."),
+    ("Archétype", "Temps passé, pile de la honte et carte d'identité d'anime."),
 )
-for column, (title, description) in zip(feature_columns, features):
-    with column:
-        with st.container(border=True):
-            st.markdown(f"**{title}**")
-            st.write(description)
+for column, (title, description) in zip(feature_columns, features, strict=True):
+    with column, st.container(border=True):
+        st.markdown(f"**{title}**")
+        st.write(description)
