@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, call, patch
 
-from services.mal_api import MALAPIError, get_user_anime_list
+from services.mal_api import ANIME_LIST_FIELDS, MALAPIError, get_user_anime_list
 
 
 def make_response(payload, status_code=200):
@@ -41,7 +41,7 @@ class MALAPIClientTests(unittest.TestCase):
                 headers={"X-MAL-CLIENT-ID": "client-id"},
                 params={
                     "limit": 1000,
-                    "fields": "list_status,genres",
+                    "fields": ANIME_LIST_FIELDS,
                 },
                 timeout=15,
             ),

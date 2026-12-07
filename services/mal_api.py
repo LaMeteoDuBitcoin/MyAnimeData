@@ -5,11 +5,24 @@ import requests
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
 
-
 API_BASE_URL = "https://api.myanimelist.net/v2"
 API_HOST = "api.myanimelist.net"
 REQUEST_TIMEOUT_SECONDS = 15
 PAGE_LIMIT = 1000
+ANIME_LIST_FIELDS = ",".join(
+    [
+        "list_status",
+        "genres",
+        "mean",
+        "num_list_users",
+        "num_episodes",
+        "average_episode_duration",
+        "start_season",
+        "media_type",
+        "studios",
+        "main_picture",
+    ]
+)
 
 
 class MALAPIError(Exception):
@@ -89,14 +102,15 @@ def _request_json(
         response.raise_for_status()
     except requests.HTTPError as exc:
         raise MALAPIError(
-            f"L'API MyAnimeList a répondu avec le statut HTTP "
-            f"{response.status_code}."
+            f"L'API MyAnimeList a répondu avec le statut HTTP {response.status_code}."
         ) from exc
 
     try:
         payload = response.json()
     except ValueError as exc:
-        raise MALAPIError("La réponse de MyAnimeList n'est pas un JSON valide.") from exc
+        raise MALAPIError(
+            "La réponse de MyAnimeList n'est pas un JSON valide."
+        ) from exc
 
     if not isinstance(payload, dict):
         raise MALAPIError("La réponse de MyAnimeList a un format inattendu.")
@@ -113,7 +127,7 @@ def get_user_anime_list(username: str, _client_id: str) -> list[dict[str, Any]]:
     url = f"{API_BASE_URL}/users/{quote(username, safe='')}/animelist"
     params: dict[str, Any] | None = {
         "limit": PAGE_LIMIT,
-        "fields": "list_status,genres",
+        "fields": ANIME_LIST_FIELDS,
     }
     results: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
@@ -127,9 +141,13 @@ def get_user_anime_list(username: str, _client_id: str) -> list[dict[str, Any]]:
         payload = _request_json(url, _client_id, params)
         page_data = payload.get("data")
         if not isinstance(page_data, list):
-            raise MALAPIError("La réponse MyAnimeList ne contient pas une liste valide.")
+            raise MALAPIError(
+                "La réponse MyAnimeList ne contient pas une liste valide."
+            )
         if any(not isinstance(item, dict) for item in page_data):
-            raise MALAPIError("Une entrée de la réponse MyAnimeList a un format invalide.")
+            raise MALAPIError(
+                "Une entrée de la réponse MyAnimeList a un format invalide."
+            )
         results.extend(page_data)
 
         paging = payload.get("paging") or {}
